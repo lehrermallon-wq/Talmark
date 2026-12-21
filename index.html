@@ -2488,12 +2488,14 @@ function stageTop(x,y,f){const t=G.t;
   else if(f=='gruen'){for(const d of[-21,21]){line(x+d,y+5,x+d,y-12,'#5a3a20',2.2);}for(const[dx,dy,r]of[[-18,-16,6],[-8,-19,7],[4,-20,7],[15,-17,6],[0,-14,5]])circ(x+dx,y+dy,r,dx%2?'#3f7a42':'#2f6a3a');for(const dx of[-12,0,12]){line(x+dx,y-14,x+dx,y-11,'#3a2a1a',.4);circ(x+dx,y-10.4,1.1,'#ffd060')}}
   else if(f=='baron'){poly([x-20,y-9,x+20,y-9,x+20,y-12,x-20,y-12],'#2a2e36',OL,.8);poly([x-8,y-12,x+8,y-12,x,y-19],'#2a2e36',OL,.8);circ(x,y-14.5,2.6,'#c8ccd6','#555');circ(x,y-14.5,1.3,'#5a1e2a');for(const d of[-17,17])line(x+d,y-12,x+d,y-17,'#c8ccd6',1)}
   else{poly([x-18,y-9,x+18,y-9,x,y-15],'#9a2a3a',OL,.8);lichtkreis(x,y-17,2.4)}}
+/* Zuschauer schauen zur Bühne (Sven 21.12.): fester Blick je Platz über FACE */
+const SEATK={};function seatKey(b,i,px,sx,sd){const A=SEATK[b.id]||(SEATK[b.id]={});let o=A[i];if(!o){o=A[i]={};}FACE.set(o,{x:px,f:px<sx?1:-1,s:sd});return o}
 function drawTheater(x,y,b,work){shadowE(x+2,y+2,46,14);const TF=CURFOLK||pFolk(),TS=TSTY[TF]||TSTY.tal,seat=TS.seat,rise=TS.rise;
   const half=(cx,cy,rx,ry,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,Math.PI,2*Math.PI);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(50,40,30,.5)';ctx.lineWidth=.6;ctx.stroke()};
   const T4=[0,1,2,3].map(k=>({rx:46-k*9,ry:24-k*4.6,cy:y-2-(3-k)*4}));
   for(let k=0;k<4;k++){const q=T4[k];half(x,q.cy+3,q.rx,q.ry,rise[k]);half(x,q.cy,q.rx,q.ry,seat[k])}
   const show=work&&b.show,t=G.t;
-  if(show)for(let k=0;k<3;k++){const q=T4[k],rx=q.rx-3.2,ry=q.ry-1.7,cy=q.cy;const n=5-k;for(let j=0;j<n;j++){const a=Math.PI*(1.1+j*.8/Math.max(1,n-1)),px=x+Math.cos(a)*rx,py=cy+Math.sin(a)*ry+2;const dc=b.play==DISCO,bf=beatF(),bo=dc?-Math.abs(Math.sin((bf+j*.5)*Math.PI))*1.6:0;SIT=true;person(px,py+bo,['#b03a2e','#3d6fb6','#6b8e23','#d9c48f','#7a5a9a','#c58b2e'][(j+k)%6],null,false,null,(b.id*7+j*13+k*29)&255);SIT=false;if(dc&&((j+k)%3==0)&&Math.sin(bf*Math.PI+j)>0){const sk='#f0c9a0';line(px-2.5,py+bo-10,px-3.6,py+bo-15,sk,1);line(px+2.5,py+bo-10,px+3.6,py+bo-15,sk,1)}}}
+  if(show)for(let k=0;k<3;k++){const q=T4[k],rx=q.rx-3.2,ry=q.ry-1.7,cy=q.cy;const n=5-k;for(let j=0;j<n;j++){const a=Math.PI*(1.1+j*.8/Math.max(1,n-1)),px=x+Math.cos(a)*rx,py=cy+Math.sin(a)*ry+2;const dc=b.play==DISCO,bf=beatF(),bo=dc?-Math.abs(Math.sin((bf+j*.5)*Math.PI))*1.6:0;SIT=true;const sd=(b.id*7+j*13+k*29)&255;person(px,py+bo,['#b03a2e','#3d6fb6','#6b8e23','#d9c48f','#7a5a9a','#c58b2e'][(j+k)%6],null,false,seatKey(b,k*8+j,px,x,sd),sd);SIT=false;if(dc&&((j+k)%3==0)&&Math.sin(bf*Math.PI+j)>0){const sk='#f0c9a0';line(px-2.5,py+bo-10,px-3.6,py+bo-15,sk,1);line(px+2.5,py+bo-10,px+3.6,py+bo-15,sk,1)}}}
   poly([x-18,y+9,x+18,y+9,x+22,y+2,x-22,y+2],'#8a6a40',OL,1);box(x-22,y+2,44,1.8,'#6b4a2a');
   if(show){backdrop(x,y,b.play||0,t);ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.strokeRect(x-17,y-9,34,11);box(x-17,y-9,3,11,TS.cur);box(x+14,y-9,3,11,TS.cur)}else{box(x-17,y-9,34,11,TS.cur,OL);for(let k=0;k<7;k++)line(x-17+k*5.6,y-9,x-17+k*5.6+1,y+2,'rgba(0,0,0,.25)',.6)}stageTop(x,y,TF);
   for(const sx of[-23,23]){line(x+sx,y+5,x+sx,y-6,'#4a3420',1.2);if(show||darkness()>.3){const fl=Math.sin(t*14+sx)*.7;poly([x+sx-1.6,y-6,x+sx+fl,y-10.5,x+sx+1.6,y-6],'#ffb030');circ(x+sx,y-7,1,'#fff0a0')}}
@@ -2536,7 +2538,7 @@ const SND={
   thud:(o,t)=>{tone(o,t,'sine',130,60,.25,.16);noise(o,t,.2,.06,'bandpass',600,400,2)},
   bell:(o,t)=>{const f=233;[[1,.16,3.2],[2,.08,2.2],[2.76,.07,1.6],[5.4,.03,.9],[.5,.06,3.6]].forEach(([m,v,d])=>tone(o,t,'sine',f*m,f*m*.998,v,d,.003));noise(o,t,.06,.03,'highpass',3000,3000)},
   tune:(o,t)=>{[0,4,7,12,7,9,7,4,0,2,4,0].forEach((n,k)=>{const f=392*Math.pow(2,n/12);tone(o,t+k*.22,'triangle',f,f,.08,.3,.01)})},
-  clap:(o,t)=>{for(let k=0;k<26;k++)noise(o,t+Math.random()*1.6,.12,.03,'bandpass',1800+Math.random()*1500,1500,1.5)},
+  clap:(o,t)=>{for(let k=0;k<46;k++){const d=Math.random()*2.6;noise(o,t+d,.3*(1-d/3.4),.03,'bandpass',1800+Math.random()*1500,1500,1.5)}},
   ook:(o,t)=>{for(let k=0;k<3;k++)tone(o,t+k*.13,'triangle',420+k*90,620+k*90,.07,.1,.01)},
   squawk:(o,t)=>{noise(o,t,.08,.14,'bandpass',2200,1600,3);tone(o,t,'sawtooth',900,700,.04,.14,.01)},
   meck:(o,t)=>{const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=2;f.connect(o);const s=tone(f,t,'sawtooth',420,400,.12,.5,.03);const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=18;lg.gain.value=40;lf.connect(lg);lg.connect(s.frequency);lf.start(t);lf.stop(t+.55)},
